@@ -1,0 +1,49 @@
+
+       用户问题: "2023年的销售额是多少?"
+        │
+        ▼
+┌──────────────────────────────┐
+│      FAISS 向量库             │
+│  (存储的是摘要的向量)          │
+│                              │
+│  摘要1: "文档讨论了销售趋势"   │ ← 语义匹配！
+│    metadata: {doc_id: "abc"}  │
+│                              │
+│  摘要2: "图片显示柱状图"       │
+│    metadata: {doc_id: "def"}  │
+└──────────────┬───────────────┘
+               │ 获取 doc_id
+               ▼
+┌──────────────────────────────┐
+│      InMemoryStore           │
+│  (存储原始完整内容)            │
+│                              │
+│  "abc" → 完整的文本段落        │ ← 返回这个！
+│  "def" → 完整的图片base64      │ ← 返回这个！
+└──────────────────────────────┘
+
+
+ChatPromptTemplate.from_messages([
+    ("user", [文字, 图片])
+])
+✅ 这是 GPT / 多模态模型规定的标准格式！
+:
+return ChatPromptTemplate.from_messages([("user", content)])
+最终发送给 GPT 的消息结构：
+{
+  "role": "user",
+  "content": [
+    {
+      "type": "text",
+      "text": "Answer using only this context:\n第一章内容...\n表格HTML...\nQuestion:2023年销售额是多少?"
+    },
+    {
+      "type": "image_url",
+      "image_url": {"url": "data:image/png;base64,iVBORw0KGgo..."}
+    },
+    {
+      "type": "image_url", 
+      "image_url": {"url": "data:image/png;base64,R0lGODlh..."}
+    }
+  ]
+}
